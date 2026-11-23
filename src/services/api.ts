@@ -1,5 +1,6 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { ApiError, type ApiErrorResponse } from '@/types/common';
+import { generateTraceContext } from './telemetry';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 export const TEMPORAL_UI_BASE_URL = import.meta.env.VITE_TEMPORAL_UI_URL || 'http://localhost:8233';
@@ -16,14 +17,25 @@ export const apiClient = axios.create({
 export const AUTH_TOKEN_KEY = 'arda_auth_token';
 export const AUTH_TENANT_KEY = 'arda_tenant_id';
 
-// Request interceptor to attach bearer token and tenant scope
+// Request interceptor to attach bearer token, tenant scope, and distributed tracing headers
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    // 1. W3C Distributed Tracing header propagation
+    const traceCtx = generateTraceContext();
+    if (config.headers) {
+      config.headers['traceparent'] = traceCtx.traceparent;
+      if (traceCtx.tracestate) {
+        config.headers['tracestate'] = traceCtx.tracestate;
+      }
+    }
+
+    // 2. Authentication token attachment
     const token = localStorage.getItem(AUTH_TOKEN_KEY);
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
 
+    // 3. Tenant scope attachment
     const tenantId = localStorage.getItem(AUTH_TENANT_KEY);
     if (tenantId && config.headers && !config.headers['X-Tenant-ID']) {
       config.headers['X-Tenant-ID'] = tenantId;
