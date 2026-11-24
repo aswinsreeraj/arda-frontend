@@ -78,6 +78,8 @@ export interface GrafanaDashboardDef {
 
 export type GrafanaTimeRange = 'now-15m' | 'now-1h' | 'now-6h' | 'now-24h' | 'now-7d';
 export type GrafanaRefreshInterval = '' | '5s' | '10s' | '30s' | '1m' | '5m';
+export type GrafanaKioskMode = 'full' | 'tv' | 'off';
+export type GrafanaHeightMode = 'standard' | 'expanded' | 'maximum';
 
 export const GRAFANA_DASHBOARDS: GrafanaDashboardDef[] = [
   {

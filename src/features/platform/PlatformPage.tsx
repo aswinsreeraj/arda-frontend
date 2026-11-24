@@ -274,7 +274,11 @@ export const PlatformPage: React.FC = () => {
         </header>
 
         {/* Content Body */}
-        <div className="p-8 max-w-[1400px] w-full mx-auto space-y-8">
+        <div
+          className={`p-8 pb-32 w-full mx-auto space-y-8 ${
+            activeTab === 'grafana' ? 'max-w-[1650px]' : 'max-w-[1400px]'
+          }`}
+        >
           {/* TAB: TENANTS */}
           {activeTab === 'tenants' && (
             <section data-purpose="tenants-management-section">

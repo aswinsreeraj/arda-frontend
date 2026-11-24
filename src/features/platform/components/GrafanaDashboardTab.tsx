@@ -5,9 +5,9 @@ import {
   RefreshCw,
   Clock,
   Maximize2,
-  Minimize2,
   AlertCircle,
   ShieldCheck,
+  Layers,
 } from 'lucide-react';
 import {
   GRAFANA_DASHBOARDS,
@@ -16,13 +16,16 @@ import {
   getGrafanaOrigin,
   type GrafanaTimeRange,
   type GrafanaRefreshInterval,
+  type GrafanaKioskMode,
+  type GrafanaHeightMode,
 } from '../types';
 
 export const GrafanaDashboardTab: React.FC = () => {
   const [selectedUid, setSelectedUid] = useState<string>(GRAFANA_DASHBOARDS[0].uid);
   const [timeRange, setTimeRange] = useState<GrafanaTimeRange>('now-1h');
   const [refreshInterval, setRefreshInterval] = useState<GrafanaRefreshInterval>('30s');
-  const [isKiosk, setIsKiosk] = useState<boolean>(true);
+  const [kioskMode, setKioskMode] = useState<GrafanaKioskMode>('full');
+  const [heightMode, setHeightMode] = useState<GrafanaHeightMode>('standard');
   const [isIframeLoading, setIsIframeLoading] = useState<boolean>(true);
   const [isHealthy, setIsHealthy] = useState<boolean | null>(null);
   const [isCheckingHealth, setIsCheckingHealth] = useState<boolean>(false);
@@ -87,7 +90,26 @@ export const GrafanaDashboardTab: React.FC = () => {
   // Construct iframe embed URL with query parameters
   const iframeSrc = useMemo(() => {
     const params = new URLSearchParams();
-    if (isKiosk) {
+    if (kioskMode === 'full') {
+      params.set('kiosk', '1'); // In Grafana, kiosk=1 enables Full Kiosk mode (hides BOTH sidebar and top bar)
+    } else if (kioskMode === 'tv') {
+      params.set('kiosk', 'tv'); // In Grafana, kiosk=tv hides sidebar only, keeping the top bar
+    }
+    params.set('from', timeRange);
+    params.set('to', 'now');
+    if (refreshInterval) {
+      params.set('refresh', refreshInterval);
+    }
+    const origin = getGrafanaOrigin();
+    return `${origin}${activeDashboard.urlPath}?${params.toString()}`;
+  }, [activeDashboard, kioskMode, timeRange, refreshInterval]);
+
+  // Direct standalone URL to open in external tab
+  const standaloneUrl = useMemo(() => {
+    const params = new URLSearchParams();
+    if (kioskMode === 'full') {
+      params.set('kiosk', '1');
+    } else if (kioskMode === 'tv') {
       params.set('kiosk', 'tv');
     }
     params.set('from', timeRange);
@@ -97,26 +119,26 @@ export const GrafanaDashboardTab: React.FC = () => {
     }
     const origin = getGrafanaOrigin();
     return `${origin}${activeDashboard.urlPath}?${params.toString()}`;
-  }, [activeDashboard, isKiosk, timeRange, refreshInterval]);
+  }, [activeDashboard, kioskMode, timeRange, refreshInterval]);
 
-  // Direct standalone URL to open in external tab
-  const standaloneUrl = useMemo(() => {
-    const params = new URLSearchParams();
-    params.set('from', timeRange);
-    params.set('to', 'now');
-    if (refreshInterval) {
-      params.set('refresh', refreshInterval);
+  const heightClass = useMemo(() => {
+    switch (heightMode) {
+      case 'expanded':
+        return 'h-[1400px]';
+      case 'maximum':
+        return 'h-[1900px]';
+      case 'standard':
+      default:
+        return 'h-[1000px] xl:h-[1150px]';
     }
-    const origin = getGrafanaOrigin();
-    return `${origin}${activeDashboard.urlPath}?${params.toString()}`;
-  }, [activeDashboard, timeRange, refreshInterval]);
+  }, [heightMode]);
 
   const handleOpenStandalone = () => {
     window.open(standaloneUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
-    <div className="space-y-4" data-purpose="grafana-dashboard-container">
+    <div className="space-y-6 pb-28" data-purpose="grafana-dashboard-container">
       {/* Header & Controls Toolbar */}
       <div className="bg-[#181818] border border-[#262626] rounded-lg p-4 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -191,23 +213,52 @@ export const GrafanaDashboardTab: React.FC = () => {
               </select>
             </div>
 
-            {/* Kiosk Mode Toggle */}
-            <button
-              type="button"
-              onClick={() => {
-                setIsKiosk((prev) => !prev);
-                setIsIframeLoading(true);
-              }}
-              title={isKiosk ? 'Show Grafana Chrome & Controls' : 'Kiosk Mode (Clean View)'}
-              className={`p-1.5 rounded-md border text-xs transition cursor-pointer flex items-center space-x-1 ${
-                isKiosk
-                  ? 'bg-[#1f1f1f] border-[#2b2b2b] text-[#a1a1aa] hover:text-white'
-                  : 'bg-indigo-600/20 border-indigo-500/40 text-indigo-300'
-              }`}
-            >
-              {isKiosk ? <Maximize2 className="w-3.5 h-3.5" /> : <Minimize2 className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">{isKiosk ? 'Kiosk' : 'Standard'}</span>
-            </button>
+            {/* Kiosk Mode Selector */}
+            <div className="flex items-center space-x-1.5 bg-[#141414] border border-[#2b2b2b] rounded-md px-2.5 py-1 text-[#a1a1aa]">
+              <Maximize2 className="w-3.5 h-3.5 text-[#71717a]" />
+              <select
+                aria-label="Kiosk Mode"
+                value={kioskMode}
+                onChange={(e) => {
+                  setKioskMode(e.target.value as GrafanaKioskMode);
+                  setIsIframeLoading(true);
+                }}
+                className="bg-transparent text-white focus:outline-none cursor-pointer text-xs"
+              >
+                <option value="full" className="bg-[#181818] text-white">
+                  Full Kiosk (Clean Panels)
+                </option>
+                <option value="tv" className="bg-[#181818] text-white">
+                  TV Mode (With Bar)
+                </option>
+                <option value="off" className="bg-[#181818] text-white">
+                  Standard Controls
+                </option>
+              </select>
+            </div>
+
+            {/* Canvas Height Selector */}
+            <div className="flex items-center space-x-1.5 bg-[#141414] border border-[#2b2b2b] rounded-md px-2.5 py-1 text-[#a1a1aa]">
+              <Layers className="w-3.5 h-3.5 text-[#71717a]" />
+              <select
+                aria-label="Canvas Height"
+                value={heightMode}
+                onChange={(e) => {
+                  setHeightMode(e.target.value as GrafanaHeightMode);
+                }}
+                className="bg-transparent text-white focus:outline-none cursor-pointer text-xs"
+              >
+                <option value="standard" className="bg-[#181818] text-white">
+                  Height: 1100px
+                </option>
+                <option value="expanded" className="bg-[#181818] text-white">
+                  Height: 1400px
+                </option>
+                <option value="maximum" className="bg-[#181818] text-white">
+                  Height: 1900px
+                </option>
+              </select>
+            </div>
 
             {/* External Pop-out Button */}
             <button
@@ -300,12 +351,33 @@ export const GrafanaDashboardTab: React.FC = () => {
             title={activeDashboard.title}
             src={iframeSrc}
             onLoad={() => setIsIframeLoading(false)}
-            className="w-full h-[760px] border-0 rounded-lg bg-[#141414]"
+            className={`w-full ${heightClass} border-0 rounded-lg bg-[#141414]`}
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
             loading="lazy"
           />
         </div>
       )}
+
+      {/* Bottom Buffer & Telemetry Legend */}
+      <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-[#71717a] font-mono border-t border-[#212121] pt-6 pb-20 gap-2">
+        <div className="flex items-center space-x-3">
+          <span>ΛRDΛ Observability Stack</span>
+          <span>·</span>
+          <span>Live Metrics & Telemetry</span>
+          <span>·</span>
+          <span className="text-[#a1a1aa]">{activeDashboard.title}</span>
+        </div>
+        <div className="flex items-center space-x-2 text-[11px]">
+          <span className="text-[#525252]">Buffer margin active (all text visible)</span>
+          <button
+            type="button"
+            onClick={handleOpenStandalone}
+            className="text-indigo-400 hover:text-indigo-300 underline cursor-pointer"
+          >
+            Open in standalone window
+          </button>
+        </div>
+      </div>
     </div>
   );
 };

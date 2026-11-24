@@ -32,7 +32,7 @@ describe('GrafanaDashboardTab Component', () => {
     }
   });
 
-  it('renders initial iframe with Platform Health dashboard in kiosk mode', async () => {
+  it('renders initial iframe with Platform Health dashboard in full kiosk mode', async () => {
     renderWithProviders(<GrafanaDashboardTab />);
 
     const iframe = screen.getByTitle('Platform Health');
@@ -41,7 +41,7 @@ describe('GrafanaDashboardTab Component', () => {
       'src',
       expect.stringContaining('/d/arda-platform-health/dashboard-a3a-platform-health')
     );
-    expect(iframe.getAttribute('src')).toContain('kiosk=tv');
+    expect(iframe.getAttribute('src')).toContain('kiosk=1');
     expect(iframe.getAttribute('src')).toContain('from=now-1h');
     expect(iframe.getAttribute('src')).toContain('to=now');
   });
@@ -90,15 +90,33 @@ describe('GrafanaDashboardTab Component', () => {
     expect(iframe.getAttribute('src')).toContain('refresh=1m');
   });
 
-  it('toggles kiosk mode on button click', async () => {
+  it('switches kiosk modes via selector', async () => {
     const user = userEvent.setup();
     renderWithProviders(<GrafanaDashboardTab />);
 
-    const kioskBtn = screen.getByTitle(/Show Grafana Chrome & Controls/i);
+    const kioskSelect = screen.getByLabelText(/Kiosk Mode/i);
+    expect(screen.getByTitle('Platform Health').getAttribute('src')).toContain('kiosk=1');
+
+    await user.selectOptions(kioskSelect, 'tv');
     expect(screen.getByTitle('Platform Health').getAttribute('src')).toContain('kiosk=tv');
 
-    await user.click(kioskBtn);
-    expect(screen.getByTitle('Platform Health').getAttribute('src')).not.toContain('kiosk=tv');
+    await user.selectOptions(kioskSelect, 'off');
+    expect(screen.getByTitle('Platform Health').getAttribute('src')).not.toContain('kiosk=');
+  });
+
+  it('updates canvas height via height selector', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<GrafanaDashboardTab />);
+
+    const heightSelect = screen.getByLabelText(/Canvas Height/i);
+    const iframe = screen.getByTitle('Platform Health');
+    expect(iframe).toHaveClass('h-[1000px]');
+
+    await user.selectOptions(heightSelect, 'expanded');
+    expect(iframe).toHaveClass('h-[1400px]');
+
+    await user.selectOptions(heightSelect, 'maximum');
+    expect(iframe).toHaveClass('h-[1900px]');
   });
 
   it('opens standalone Grafana URL in new tab when clicking Standalone button', async () => {
@@ -107,7 +125,7 @@ describe('GrafanaDashboardTab Component', () => {
 
     renderWithProviders(<GrafanaDashboardTab />);
 
-    const standaloneBtn = screen.getByRole('button', { name: /Standalone/i });
+    const standaloneBtn = screen.getByRole('button', { name: /^Standalone$/i });
     await user.click(standaloneBtn);
 
     expect(openSpy).toHaveBeenCalledWith(
