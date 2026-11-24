@@ -32,6 +32,11 @@ export default defineConfig({
         target: (process.env.VITE_BACKEND_URL || 'http://localhost:8000').replace('http', 'ws'),
         ws: true,
       },
+      '/grafana': {
+        target: process.env.VITE_GRAFANA_URL || 'http://localhost:3001',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/grafana/, ''),
+      },
     },
   },
 });

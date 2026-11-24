@@ -14,7 +14,8 @@ import { PlatformHealthTab } from './components/PlatformHealthTab';
 import { PlatformConfigTab } from './components/PlatformConfigTab';
 import { OperatorsTab } from './components/OperatorsTab';
 import { PlatformAuditLogTab } from './components/PlatformAuditLogTab';
-import { Search, ExternalLink, RefreshCw, AlertCircle } from 'lucide-react';
+import { GrafanaDashboardTab } from './components/GrafanaDashboardTab';
+import { Search, RefreshCw, AlertCircle, Activity } from 'lucide-react';
 
 export const PlatformPage: React.FC = () => {
   const { user } = useAuthStore();
@@ -210,15 +211,20 @@ export const PlatformPage: React.FC = () => {
             >
               <span>Audit log</span>
             </button>
-            <a
-              href="http://localhost:3000"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-between px-2.5 py-1.5 rounded text-[#a1a1aa] hover:bg-[#1a1a1a] hover:text-[#d4d4d4] transition-colors group"
+            <button
+              type="button"
+              onClick={() => setActiveTab('grafana')}
+              className={`w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded transition-colors cursor-pointer ${activeTab === 'grafana'
+                  ? 'bg-[#1e1e1e] text-white font-medium'
+                  : 'text-[#a1a1aa] hover:bg-[#1a1a1a] hover:text-[#d4d4d4]'
+                }`}
             >
-              <span>Grafana</span>
-              <ExternalLink className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100" />
-            </a>
+              <div className="flex items-center space-x-2">
+                <Activity className="w-3.5 h-3.5 text-indigo-400" />
+                <span>Dashboards</span>
+              </div>
+              <span className="text-[10px] bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 rounded font-mono">LIVE</span>
+            </button>
           </nav>
         </div>
 
@@ -245,7 +251,7 @@ export const PlatformPage: React.FC = () => {
             <span>platform</span>
             <span>/</span>
             <span className="text-[#d4d4d4] capitalize">
-              {activeTab === 'health' ? 'Platform Health' : activeTab}
+              {activeTab === 'health' ? 'Platform Health' : activeTab === 'grafana' ? 'Telemetry & Dashboards' : activeTab}
             </span>
           </div>
           <div className="flex items-center space-x-3">
@@ -361,6 +367,11 @@ export const PlatformPage: React.FC = () => {
           {/* TAB: AUDIT LOG */}
           {activeTab === 'audit' && (
             <PlatformAuditLogTab events={activityEvents} />
+          )}
+
+          {/* TAB: GRAFANA DASHBOARDS */}
+          {activeTab === 'grafana' && (
+            <GrafanaDashboardTab />
           )}
         </div>
       </main>
