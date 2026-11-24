@@ -119,3 +119,12 @@ export const REFRESH_INTERVALS: { value: GrafanaRefreshInterval; label: string }
   { value: '1m', label: '1m' },
   { value: '5m', label: '5m' },
 ];
+
+export function getGrafanaOrigin(): string {
+  if (typeof window === 'undefined') return 'http://localhost:3001';
+  if (import.meta.env.VITE_GRAFANA_URL) {
+    return import.meta.env.VITE_GRAFANA_URL;
+  }
+  const hostname = window.location.hostname || 'localhost';
+  return `http://${hostname}:3001`;
+}

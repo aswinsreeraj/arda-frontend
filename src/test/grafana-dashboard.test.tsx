@@ -39,7 +39,7 @@ describe('GrafanaDashboardTab Component', () => {
     expect(iframe).toBeInTheDocument();
     expect(iframe).toHaveAttribute(
       'src',
-      expect.stringContaining('/grafana/d/arda-platform-health/dashboard-a3a-platform-health')
+      expect.stringContaining('/d/arda-platform-health/dashboard-a3a-platform-health')
     );
     expect(iframe.getAttribute('src')).toContain('kiosk=tv');
     expect(iframe.getAttribute('src')).toContain('from=now-1h');
@@ -56,7 +56,7 @@ describe('GrafanaDashboardTab Component', () => {
     const iframe = screen.getByTitle('Agent Execution & Reliability');
     expect(iframe).toBeInTheDocument();
     expect(iframe.getAttribute('src')).toContain(
-      '/grafana/d/arda-agent-reliability/dashboard-b3a-agent-execution-and-reliability'
+      '/d/arda-agent-reliability/dashboard-b3a-agent-execution-and-reliability'
     );
 
     const tenantTab = screen.getByRole('tab', { name: /Tenant Usage/i });
@@ -64,7 +64,7 @@ describe('GrafanaDashboardTab Component', () => {
 
     const tenantIframe = screen.getByTitle('Tenant Usage');
     expect(tenantIframe.getAttribute('src')).toContain(
-      '/grafana/d/arda-tenant-usage/dashboard-c3a-tenant-usage'
+      '/d/arda-tenant-usage/dashboard-c3a-tenant-usage'
     );
   });
 
@@ -111,7 +111,7 @@ describe('GrafanaDashboardTab Component', () => {
     await user.click(standaloneBtn);
 
     expect(openSpy).toHaveBeenCalledWith(
-      expect.stringContaining('/grafana/d/arda-platform-health/dashboard-a3a-platform-health'),
+      expect.stringContaining('/d/arda-platform-health/dashboard-a3a-platform-health'),
       '_blank',
       'noopener,noreferrer'
     );

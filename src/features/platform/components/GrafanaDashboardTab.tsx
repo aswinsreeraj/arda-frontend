@@ -13,6 +13,7 @@ import {
   GRAFANA_DASHBOARDS,
   TIME_RANGES,
   REFRESH_INTERVALS,
+  getGrafanaOrigin,
   type GrafanaTimeRange,
   type GrafanaRefreshInterval,
 } from '../types';
@@ -30,14 +31,22 @@ export const GrafanaDashboardTab: React.FC = () => {
     return GRAFANA_DASHBOARDS.find((d) => d.uid === selectedUid) || GRAFANA_DASHBOARDS[0];
   }, [selectedUid]);
 
-  // Check Grafana API health via proxy
+  // Check Grafana API health
   const checkHealth = useCallback(async () => {
     setIsCheckingHealth(true);
     try {
-      const response = await fetch('/grafana/api/health', {
+      let res = await fetch('/grafana/api/health', {
         headers: { Accept: 'application/json' },
-      });
-      setIsHealthy(response.ok);
+      }).catch(() => null);
+
+      if (!res || !res.ok) {
+        const origin = getGrafanaOrigin();
+        res = await fetch(`${origin}/api/health`, {
+          headers: { Accept: 'application/json' },
+        }).catch(() => null);
+      }
+
+      setIsHealthy(!!res && res.ok);
     } catch {
       setIsHealthy(false);
     } finally {
@@ -49,11 +58,19 @@ export const GrafanaDashboardTab: React.FC = () => {
     let isCancelled = false;
     const runCheck = async () => {
       try {
-        const response = await fetch('/grafana/api/health', {
+        let res = await fetch('/grafana/api/health', {
           headers: { Accept: 'application/json' },
-        });
+        }).catch(() => null);
+
+        if (!res || !res.ok) {
+          const origin = getGrafanaOrigin();
+          res = await fetch(`${origin}/api/health`, {
+            headers: { Accept: 'application/json' },
+          }).catch(() => null);
+        }
+
         if (!isCancelled) {
-          setIsHealthy(response.ok);
+          setIsHealthy(!!res && res.ok);
         }
       } catch {
         if (!isCancelled) {
@@ -78,7 +95,8 @@ export const GrafanaDashboardTab: React.FC = () => {
     if (refreshInterval) {
       params.set('refresh', refreshInterval);
     }
-    return `/grafana${activeDashboard.urlPath}?${params.toString()}`;
+    const origin = getGrafanaOrigin();
+    return `${origin}${activeDashboard.urlPath}?${params.toString()}`;
   }, [activeDashboard, isKiosk, timeRange, refreshInterval]);
 
   // Direct standalone URL to open in external tab
@@ -89,7 +107,8 @@ export const GrafanaDashboardTab: React.FC = () => {
     if (refreshInterval) {
       params.set('refresh', refreshInterval);
     }
-    return `/grafana${activeDashboard.urlPath}?${params.toString()}`;
+    const origin = getGrafanaOrigin();
+    return `${origin}${activeDashboard.urlPath}?${params.toString()}`;
   }, [activeDashboard, timeRange, refreshInterval]);
 
   const handleOpenStandalone = () => {
