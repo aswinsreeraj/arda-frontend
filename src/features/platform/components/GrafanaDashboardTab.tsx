@@ -139,10 +139,8 @@ export const GrafanaDashboardTab: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-28" data-purpose="grafana-dashboard-container">
-      {/* Header & Controls Toolbar */}
       <div className="bg-[#181818] border border-[#262626] rounded-lg p-4 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          {/* Dashboard Selector Pills */}
           <div className="flex items-center space-x-2 overflow-x-auto pb-1 lg:pb-0" role="tablist">
             {GRAFANA_DASHBOARDS.map((dash) => {
               const isSelected = dash.uid === selectedUid;
@@ -167,9 +165,7 @@ export const GrafanaDashboardTab: React.FC = () => {
             })}
           </div>
 
-          {/* Telemetry Filters Toolbar */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            {/* Time Range Selector */}
             <div className="flex items-center space-x-1.5 bg-[#141414] border border-[#2b2b2b] rounded-md px-2.5 py-1 text-[#a1a1aa]">
               <Clock className="w-3.5 h-3.5 text-[#71717a]" />
               <select
@@ -189,7 +185,6 @@ export const GrafanaDashboardTab: React.FC = () => {
               </select>
             </div>
 
-            {/* Auto-Refresh Selector */}
             <div className="flex items-center space-x-1.5 bg-[#141414] border border-[#2b2b2b] rounded-md px-2.5 py-1 text-[#a1a1aa]">
               <RefreshCw
                 className={`w-3.5 h-3.5 text-[#71717a] ${refreshInterval ? 'animate-spin' : ''}`}
@@ -212,7 +207,6 @@ export const GrafanaDashboardTab: React.FC = () => {
               </select>
             </div>
 
-            {/* Kiosk Mode Selector */}
             <div className="flex items-center space-x-1.5 bg-[#141414] border border-[#2b2b2b] rounded-md px-2.5 py-1 text-[#a1a1aa]">
               <Maximize2 className="w-3.5 h-3.5 text-[#71717a]" />
               <select
@@ -236,7 +230,6 @@ export const GrafanaDashboardTab: React.FC = () => {
               </select>
             </div>
 
-            {/* Canvas Height Selector */}
             <div className="flex items-center space-x-1.5 bg-[#141414] border border-[#2b2b2b] rounded-md px-2.5 py-1 text-[#a1a1aa]">
               <Layers className="w-3.5 h-3.5 text-[#71717a]" />
               <select
@@ -259,7 +252,6 @@ export const GrafanaDashboardTab: React.FC = () => {
               </select>
             </div>
 
-            {/* External Pop-out Button */}
             <button
               type="button"
               onClick={handleOpenStandalone}
@@ -270,7 +262,6 @@ export const GrafanaDashboardTab: React.FC = () => {
               <ExternalLink className="w-3.5 h-3.5" />
             </button>
 
-            {/* Reload Frame */}
             <button
               type="button"
               onClick={() => {
@@ -286,7 +277,6 @@ export const GrafanaDashboardTab: React.FC = () => {
           </div>
         </div>
 
-        {/* Selected Dashboard Description */}
         <div className="flex items-center justify-between text-xs text-[#737373] border-t border-[#212121] pt-2">
           <div className="flex items-center space-x-2">
             <span className="font-semibold text-[#d4d4d4]">{activeDashboard.title}:</span>
@@ -309,7 +299,6 @@ export const GrafanaDashboardTab: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Dashboard Display Frame */}
       {isHealthy === false ? (
         <div className="p-12 text-center rounded-lg border border-rose-900/40 bg-rose-950/10 space-y-4">
           <AlertCircle className="w-8 h-8 text-rose-400 mx-auto" />
@@ -357,7 +346,6 @@ export const GrafanaDashboardTab: React.FC = () => {
         </div>
       )}
 
-      {/* Bottom Buffer & Telemetry Legend */}
       <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-[#71717a] font-mono border-t border-[#212121] pt-6 pb-20 gap-2">
         <div className="flex items-center space-x-3">
           <span>ΛRDΛ Observability Stack</span>
