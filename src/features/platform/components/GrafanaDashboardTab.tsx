@@ -155,11 +155,10 @@ export const GrafanaDashboardTab: React.FC = () => {
                     setSelectedUid(dash.uid);
                     setIsIframeLoading(true);
                   }}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer flex items-center space-x-2 shrink-0 ${
-                    isSelected
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer flex items-center space-x-2 shrink-0 ${isSelected
                       ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 shadow-sm'
                       : 'bg-[#1f1f1f] text-[#a1a1aa] hover:bg-[#252525] hover:text-white border border-[#2b2b2b]'
-                  }`}
+                    }`}
                 >
                   <Activity className="w-3.5 h-3.5" />
                   <span>{dash.title}</span>

@@ -165,8 +165,8 @@ export const PlatformPage: React.FC = () => {
               type="button"
               onClick={() => setActiveTab('tenants')}
               className={`w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded font-medium text-[13px] transition-colors cursor-pointer ${activeTab === 'tenants'
-                  ? 'bg-[#1e1e1e] text-white'
-                  : 'text-[#a1a1aa] hover:bg-[#1a1a1a] hover:text-[#d4d4d4]'
+                ? 'bg-[#1e1e1e] text-white'
+                : 'text-[#a1a1aa] hover:bg-[#1a1a1a] hover:text-[#d4d4d4]'
                 }`}
             >
               <span>Tenants</span>
@@ -175,8 +175,8 @@ export const PlatformPage: React.FC = () => {
               type="button"
               onClick={() => setActiveTab('health')}
               className={`w-full text-left flex items-center px-2.5 py-1.5 rounded transition-colors cursor-pointer ${activeTab === 'health'
-                  ? 'bg-[#1e1e1e] text-white font-medium'
-                  : 'text-[#a1a1aa] hover:bg-[#1a1a1a] hover:text-[#d4d4d4]'
+                ? 'bg-[#1e1e1e] text-white font-medium'
+                : 'text-[#a1a1aa] hover:bg-[#1a1a1a] hover:text-[#d4d4d4]'
                 }`}
             >
               <span>Platform health</span>
@@ -185,8 +185,8 @@ export const PlatformPage: React.FC = () => {
               type="button"
               onClick={() => setActiveTab('config')}
               className={`w-full text-left flex items-center px-2.5 py-1.5 rounded transition-colors cursor-pointer ${activeTab === 'config'
-                  ? 'bg-[#1e1e1e] text-white font-medium'
-                  : 'text-[#a1a1aa] hover:bg-[#1a1a1a] hover:text-[#d4d4d4]'
+                ? 'bg-[#1e1e1e] text-white font-medium'
+                : 'text-[#a1a1aa] hover:bg-[#1a1a1a] hover:text-[#d4d4d4]'
                 }`}
             >
               <span>Platform config</span>
@@ -195,8 +195,8 @@ export const PlatformPage: React.FC = () => {
               type="button"
               onClick={() => setActiveTab('operators')}
               className={`w-full text-left flex items-center px-2.5 py-1.5 rounded transition-colors cursor-pointer ${activeTab === 'operators'
-                  ? 'bg-[#1e1e1e] text-white font-medium'
-                  : 'text-[#a1a1aa] hover:bg-[#1a1a1a] hover:text-[#d4d4d4]'
+                ? 'bg-[#1e1e1e] text-white font-medium'
+                : 'text-[#a1a1aa] hover:bg-[#1a1a1a] hover:text-[#d4d4d4]'
                 }`}
             >
               <span>Operators</span>
@@ -205,8 +205,8 @@ export const PlatformPage: React.FC = () => {
               type="button"
               onClick={() => setActiveTab('audit')}
               className={`w-full text-left flex items-center px-2.5 py-1.5 rounded transition-colors cursor-pointer ${activeTab === 'audit'
-                  ? 'bg-[#1e1e1e] text-white font-medium'
-                  : 'text-[#a1a1aa] hover:bg-[#1a1a1a] hover:text-[#d4d4d4]'
+                ? 'bg-[#1e1e1e] text-white font-medium'
+                : 'text-[#a1a1aa] hover:bg-[#1a1a1a] hover:text-[#d4d4d4]'
                 }`}
             >
               <span>Audit log</span>
@@ -215,8 +215,8 @@ export const PlatformPage: React.FC = () => {
               type="button"
               onClick={() => setActiveTab('grafana')}
               className={`w-full text-left flex items-center justify-between px-2.5 py-1.5 rounded transition-colors cursor-pointer ${activeTab === 'grafana'
-                  ? 'bg-[#1e1e1e] text-white font-medium'
-                  : 'text-[#a1a1aa] hover:bg-[#1a1a1a] hover:text-[#d4d4d4]'
+                ? 'bg-[#1e1e1e] text-white font-medium'
+                : 'text-[#a1a1aa] hover:bg-[#1a1a1a] hover:text-[#d4d4d4]'
                 }`}
             >
               <div className="flex items-center space-x-2">
@@ -275,9 +275,8 @@ export const PlatformPage: React.FC = () => {
 
         {/* Content Body */}
         <div
-          className={`p-8 pb-32 w-full mx-auto space-y-8 ${
-            activeTab === 'grafana' ? 'max-w-[1650px]' : 'max-w-[1400px]'
-          }`}
+          className={`p-8 pb-32 w-full mx-auto space-y-8 ${activeTab === 'grafana' ? 'max-w-[1650px]' : 'max-w-[1400px]'
+            }`}
         >
           {/* TAB: TENANTS */}
           {activeTab === 'tenants' && (
