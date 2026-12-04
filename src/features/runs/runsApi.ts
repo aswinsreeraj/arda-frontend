@@ -133,7 +133,7 @@ export const runsApi = {
     const response = await apiClient.post<ExecuteAgentResponse>(
       `/agents/${encodeURIComponent(agentId)}/execute`,
       payload,
-      { signal }
+      { signal, timeout: 60000 }
     );
     return response.data;
   },
