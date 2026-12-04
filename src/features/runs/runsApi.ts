@@ -267,6 +267,8 @@ export const runsApi = {
           ? c.escalation_reasons.join(', ')
           : c.escalation_reasons || 'Governance threshold exceeded';
 
+        const isSyncExec = workflowId.startsWith('exec-sync-');
+
         return {
           id: c.execution_id || caseId,
           workflow_id: workflowId,
@@ -275,8 +277,8 @@ export const runsApi = {
           agent_name: c.agent_name,
           agent_version_number: 1,
           status,
-          mode: 'durable',
-          execution_mode: 'supervised',
+          mode: isSyncExec ? 'realtime' : 'durable',
+          execution_mode: isSyncExec ? 'realtime' : 'supervised',
           created_at: c.created_at,
           duration_ms: 334,
           input: {
@@ -586,17 +588,24 @@ export const runsApi = {
       console.warn('Could not query live Temporal workflows:', err);
     }
 
-    // Combine and deduplicate by canonical execution / workflow ID
+    // Combine and deduplicate by canonical execution / workflow ID or review case_id
     const map = new Map<string, RunDetail>();
+    const caseIdToKey = new Map<string, string>();
     for (const r of localRuns) {
       const key = r.workflow_id || r.id;
       map.set(key, r);
+      const cId = r.escalation?.case_id || (typeof r.output?.case_id === 'string' ? r.output.case_id : '');
+      if (cId) {
+        caseIdToKey.set(cId, key);
+      }
     }
     for (const rev of reviewRuns) {
       const key = rev.workflow_id || rev.id;
-      const existing = map.get(key);
-      if (existing) {
-        map.set(key, {
+      const revCaseId = rev.escalation?.case_id;
+      const existingKey = map.has(key) ? key : revCaseId ? caseIdToKey.get(revCaseId) : undefined;
+      const existing = existingKey ? map.get(existingKey) : undefined;
+      if (existing && existingKey) {
+        map.set(existingKey, {
           ...existing,
           status: rev.status,
           escalation: rev.escalation,
