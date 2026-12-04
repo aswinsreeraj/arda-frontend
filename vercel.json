@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/temporal-api/:path*",
+      "destination": "https://temporal.aswinsreeraj.online/api/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
